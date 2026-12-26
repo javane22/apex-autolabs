@@ -1,7 +1,8 @@
 /* Direction: aurora glass. Type: Onest, bold tight display, gradient phrase.
    Palette: deep indigo ground, violet, teal and pink glows, translucent glass.
    Signature: glass panel of three cards rising from the bottom edge.
-   Motion: soft fades and a gentle hover lift. */
+   Motion: soft fades, a gentle hover lift, and spring scrolling where
+   sections trail the scroll and settle back with an elastic bounce. */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#0b0b1e;--text:#eef0ff;--mute:#a6a9c8;
@@ -113,6 +114,25 @@ h1 span{background:linear-gradient(90deg,#b3a4ff,#5fe3d6 60%,#ff9cc8);-webkit-ba
 .faq-icon{flex:none;transition:transform 250ms var(--ease-out)}
 .faq-item[open] .faq-icon{transform:rotate(45deg)}
 .faq-answer{padding-bottom:20px;color:var(--mute)}
+.faq{scroll-margin-top:96px}
+.faq-layout{display:grid;gap:32px;align-items:start}
+.faq-intro{min-width:0}
+.faq-intro h2{font-size:clamp(32px,5vw,52px);font-weight:700;letter-spacing:-.035em;line-height:1.05;margin:12px 0 0;text-wrap:balance}
+.faq-help{margin-top:28px;padding:clamp(20px,3vw,28px);display:grid;gap:12px;justify-items:start;background:var(--glass);border:1px solid var(--edge);border-radius:var(--radius-md);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.faq-help h3{font-size:19px;font-weight:600}
+.faq-help p{color:var(--mute);font-size:15px;line-height:1.5;text-wrap:pretty}
+.faq .faq-list{max-width:none;margin:0;min-width:0;padding:8px clamp(20px,3vw,32px);background:var(--glass);border:1px solid var(--edge);border-radius:var(--radius-md);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.faq .faq-item:last-child{border-bottom:0}
+.faq .faq-item summary{padding-block:16px;line-height:1.35}
+.faq-q{display:flex;gap:14px;align-items:baseline;min-width:0}
+.faq-num{flex:none;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--color-accent-text)}
+.faq-answer p{max-width:65ch;line-height:1.6;text-wrap:pretty}
+.faq-closing{max-width:18em;margin:56px auto 0;text-align:center;font-size:clamp(26px,4vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+.faq-closing span{background:linear-gradient(90deg,#b3a4ff,#5fe3d6 60%,#ff9cc8);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (min-width:56rem){
+  .faq-layout{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}
+  .faq-intro{position:sticky;top:96px}
+}
 
 .contact-box{max-width:620px;margin:0 auto;padding:28px;background:var(--glass);border:1px solid var(--edge);border-radius:var(--radius-md);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .field{display:grid;gap:6px;margin-bottom:16px}
@@ -214,6 +234,13 @@ h1 span{background:linear-gradient(90deg,#b3a4ff,#5fe3d6 60%,#ff9cc8);-webkit-ba
   .product-page .hero .lede{animation-delay:200ms}
   .product-page .hero .cta{animation-delay:300ms}
   @keyframes product-rise{from{opacity:0;transform:translateY(12px)}}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  [data-spring]{translate:0 calc(var(--scroll-lag,0px) * var(--spring-depth,1));transition:translate 1200ms var(--ease-out)}
+  @supports (transition-timing-function:linear(0,1)){
+    [data-spring]{transition-timing-function:linear(0,0.06 2%,0.24 5%,0.62 10%,0.96 15%,1.18 20%,1.28 25%,1.27 28%,1.18 33%,1.02 40%,0.9 47%,0.86 52%,0.88 57%,0.97 65%,1.04 72%,1.05 77%,1.02 84%,0.99 92%,1)}
+  }
 }
 
 @media (prefers-reduced-motion:reduce){

@@ -28,6 +28,31 @@ document.querySelectorAll("[data-option-group]").forEach((group) => {
   });
 });
 
+const springTargets = document.querySelectorAll("main > section, .wrap > section, .wrap > .panel, .foot");
+const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+if (springTargets.length > 0 && !calmMotion.matches) {
+  const root = document.documentElement;
+  springTargets.forEach((element, index) => {
+    element.setAttribute("data-spring", "");
+    element.style.setProperty("--spring-depth", String(0.7 + (index % 3) * 0.35));
+  });
+  let lastY = window.scrollY;
+  let settleTimer = 0;
+  const hasScrollEnd = "onscrollend" in window;
+  const settle = () => root.style.setProperty("--scroll-lag", "0px");
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    const lag = Math.max(-70, Math.min(70, (y - lastY) * 1.5));
+    lastY = y;
+    root.style.setProperty("--scroll-lag", `${lag.toFixed(1)}px`);
+    if (!hasScrollEnd) {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, 120);
+    }
+  }, { passive: true });
+  if (hasScrollEnd) window.addEventListener("scrollend", settle);
+}
+
 const contactForm = document.querySelector("[data-form]");
 if (contactForm) {
   const status = contactForm.querySelector('[role="status"]');
