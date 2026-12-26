@@ -15,13 +15,14 @@ if (menuToggle && siteNav) {
 }
 
 document.querySelectorAll("[data-option-group]").forEach((group) => {
-  group.querySelectorAll(".opt").forEach((button) => {
+  const card = group.closest(".card");
+  const price = card?.querySelector(".price [data-price]");
+  const size = card?.querySelector(".price [data-size]");
+  const options = group.querySelectorAll(".opt");
+  options.forEach((button) => {
     button.addEventListener("click", () => {
-      group.querySelectorAll(".opt").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
-      const card = group.closest(".card");
-      const price = card?.querySelector("[data-price]");
+      options.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
       if (price) price.textContent = button.dataset.price;
-      const size = card?.querySelector("[data-size]");
       if (size) size.textContent = button.dataset.size;
     });
   });
