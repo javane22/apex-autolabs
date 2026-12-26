@@ -11,7 +11,9 @@ if (menuToggle && siteNav) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") { setMenu(false); menuToggle.focus(); }
   });
-  window.matchMedia("(min-width: 900px)").addEventListener("change", () => setMenu(false));
+  const wideScreen = window.matchMedia("(min-width: 901px)");
+  if (wideScreen.addEventListener) wideScreen.addEventListener("change", () => setMenu(false));
+  else if (wideScreen.addListener) wideScreen.addListener(() => setMenu(false));
 }
 
 document.querySelectorAll("[data-option-group]").forEach((group) => {
@@ -28,23 +30,32 @@ document.querySelectorAll("[data-option-group]").forEach((group) => {
   });
 });
 
-const springTargets = document.querySelectorAll("main > section, .wrap > section, .wrap > .panel, .foot");
+const springTargets = Array.prototype.slice.call(document.querySelectorAll("main > section, .wrap > section, .wrap > .panel, .foot"));
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-if (springTargets.length > 0 && !calmMotion.matches) {
-  const root = document.documentElement;
-  springTargets.forEach((element, index) => {
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+if (springTargets.length > 0 && !calmMotion.matches && finePointer.matches) {
+  const depths = springTargets.map((element, index) => {
     element.setAttribute("data-spring", "");
-    element.style.setProperty("--spring-depth", String(0.7 + (index % 3) * 0.35));
+    return 0.7 + (index % 3) * 0.35;
   });
   let lastY = window.scrollY;
+  let lag = 0;
+  let frame = 0;
   let settleTimer = 0;
   const hasScrollEnd = "onscrollend" in window;
-  const settle = () => root.style.setProperty("--scroll-lag", "0px");
+  const apply = () => {
+    frame = 0;
+    springTargets.forEach((element, index) => {
+      element.style.translate = `0 ${(lag * depths[index]).toFixed(1)}px`;
+    });
+  };
+  const queue = () => { if (!frame) frame = window.requestAnimationFrame(apply); };
+  const settle = () => { lag = 0; lastY = window.scrollY; queue(); };
   window.addEventListener("scroll", () => {
     const y = window.scrollY;
-    const lag = Math.max(-70, Math.min(70, (y - lastY) * 1.5));
+    lag = Math.max(-70, Math.min(70, (y - lastY) * 1.5));
     lastY = y;
-    root.style.setProperty("--scroll-lag", `${lag.toFixed(1)}px`);
+    queue();
     if (!hasScrollEnd) {
       clearTimeout(settleTimer);
       settleTimer = setTimeout(settle, 120);
