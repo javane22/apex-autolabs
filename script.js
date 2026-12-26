@@ -82,8 +82,14 @@ if (contactForm) {
       if (!valid && !firstInvalid) firstInvalid = field;
     });
     if (firstInvalid) { firstInvalid.focus(); return; }
-    const name = contactForm.elements.namedItem("name")?.value.split(" ")[0];
-    if (status) status.textContent = name ? `Thanks, ${name}. We reply within one working day.` : "Thanks. We reply within one working day.";
-    contactForm.reset();
+    const fullName = contactForm.elements.namedItem("name")?.value || "";
+    const email = contactForm.elements.namedItem("email")?.value || "";
+    const message = contactForm.elements.namedItem("message")?.value || "";
+    const to = contactForm.dataset.mailto || "aide@apexautolabs.store";
+    const subject = `Website message from ${fullName}`;
+    const body = `${message}\n\nName: ${fullName}\nEmail: ${email}`;
+    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const firstName = fullName.split(" ")[0];
+    if (status) status.textContent = `${firstName ? `Thanks, ${firstName}. ` : "Thanks. "}Your email app should now be open with your message to ${to}. Send it there to reach us. If nothing opened, email ${to} directly.`;
   });
 }

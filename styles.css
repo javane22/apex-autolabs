@@ -141,7 +141,8 @@ h1 span{background:linear-gradient(90deg,#b3a4ff,#5fe3d6 60%,#ff9cc8);-webkit-ba
 .field input,.field textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-size:16px}
 .field textarea{min-height:110px;resize:vertical}
 .field-error{font-size:14px;color:#ffb3c8}
-.form-status{margin-top:12px;color:#5fe3d6;min-height:1.5em}
+.form-hint{font-size:14px;line-height:1.5;color:var(--mute);margin-bottom:16px;overflow-wrap:break-word}
+.form-status{margin-top:12px;color:#5fe3d6;min-height:1.5em;overflow-wrap:break-word}
 
 .foot{position:relative;z-index:1;margin-top:88px;padding:32px 0 44px;border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;color:var(--mute);font-size:14px}
 .foot nav{display:flex;gap:20px;flex-wrap:wrap;margin-inline-start:auto}

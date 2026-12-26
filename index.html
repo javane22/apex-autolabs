@@ -149,7 +149,7 @@
       <h2 id="contact-title">Contact Apex Autolabs</h2>
       <p>Email <a href="mailto:aide@apexautolabs.store">aide@apexautolabs.store</a> or call <a href="tel:+19143385674">914-338-5674</a>.</p>
     </div>
-    <form class="contact-box" data-form novalidate>
+    <form class="contact-box" data-form data-mailto="aide@apexautolabs.store" novalidate>
       <div class="field">
         <label for="contact-name">Name</label>
         <input id="contact-name" name="name" type="text" autocomplete="name" required>
@@ -165,6 +165,7 @@
         <textarea id="contact-message" name="message" rows="4" required></textarea>
         <p class="field-error" id="contact-message-error" hidden></p>
       </div>
+      <p class="form-hint">Send message opens your email app with your message ready to send to aide@apexautolabs.store.</p>
       <button class="btn" type="submit">Send message</button>
       <p class="form-status" role="status"></p>
     </form>
