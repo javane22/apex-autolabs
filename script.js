@@ -234,15 +234,6 @@ if (glowBlocks.length > 0) {
   }
 }
 
-const bubbleField = document.querySelector("[data-bubbles]");
-const bubbleToggle = document.querySelector("[data-bubbles-toggle]");
-if (bubbleField && bubbleToggle) {
-  bubbleToggle.addEventListener("click", () => {
-    const paused = bubbleField.toggleAttribute("data-paused");
-    bubbleToggle.setAttribute("aria-pressed", String(paused));
-    bubbleToggle.setAttribute("aria-label", paused ? "Play bubbles" : "Pause bubbles");
-  });
-}
 
 const springTargets = Array.prototype.slice.call(document.querySelectorAll("main > section, .foot"));
 if (springTargets.length > 0 && !reduceMotion && finePointer.matches) {
