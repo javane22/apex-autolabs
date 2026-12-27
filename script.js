@@ -1,3 +1,59 @@
+document.querySelectorAll(".card").forEach((card) => {
+  card.addEventListener("pointermove", (event) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty("--glow-x", `${((event.clientX - rect.left) / rect.width) * 100}%`);
+    card.style.setProperty("--glow-y", `${((event.clientY - rect.top) / rect.height) * 100}%`);
+  });
+});
+
+const liquidSelector = ".btn,.pill,.links > a,.foot a,.menu-toggle,.faq-item summary,.card .opt,.field input,.field textarea,h1,h2,h3,.lede,.eyebrow,.mark,.values-title span,.faq-closing span,.card,.values-list li,.benefit-list li,.safety-card,.product-text,.story-card,.faq-help,.contact-box,.panel .g";
+const liquidPress = (element, x, y) => {
+  element.style.setProperty("--lg-x", `${x}%`);
+  element.style.setProperty("--lg-y", `${y}%`);
+  element.style.setProperty("--lg-sheen", `${x}%`);
+  element.classList.add("is-lit");
+};
+const liquidRelease = (element) => element.classList.remove("is-lit");
+const liquidAt = (event, element) => {
+  const rect = element.getBoundingClientRect();
+  return [((event.clientX - rect.left) / Math.max(rect.width, 1)) * 100, ((event.clientY - rect.top) / Math.max(rect.height, 1)) * 100];
+};
+document.querySelectorAll(liquidSelector).forEach((element) => {
+  element.classList.add("lg");
+  element.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") { const [x, y] = liquidAt(event, element); liquidPress(element, x, y); }
+  });
+  element.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    const [x, y] = liquidAt(event, element);
+    element.style.setProperty("--lg-x", `${x}%`);
+    element.style.setProperty("--lg-y", `${y}%`);
+    element.style.setProperty("--lg-sheen", `${x}%`);
+  });
+  element.addEventListener("pointerleave", () => liquidRelease(element));
+  element.addEventListener("pointerdown", (event) => {
+    const [x, y] = liquidAt(event, element);
+    liquidPress(element, x, y);
+  });
+  const release = () => setTimeout(() => liquidRelease(element), 600);
+  element.addEventListener("pointerup", release);
+  element.addEventListener("pointercancel", () => liquidRelease(element));
+  element.addEventListener("touchend", release, { passive: true });
+});
+const readingBar = document.createElement("div");
+readingBar.className = "reading-progress";
+readingBar.setAttribute("aria-hidden", "true");
+document.body.prepend(readingBar);
+const updateReadingBar = () => {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+  readingBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  readingBar.style.setProperty("--progress-hue", String(Math.round(150 + (270 - 150) * ratio)));
+};
+window.addEventListener("scroll", updateReadingBar, { passive: true });
+window.addEventListener("resize", updateReadingBar);
+updateReadingBar();
+
 const menuToggle = document.querySelector(".menu-toggle");
 const siteNav = document.getElementById("site-nav");
 if (menuToggle && siteNav) {
