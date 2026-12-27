@@ -71,6 +71,13 @@ if (revealItems.length > 0 && "IntersectionObserver" in window && !window.matchM
   });
 }
 
+const siteHeader = document.querySelector(".site-header");
+if (siteHeader) {
+  const updateHeaderFloat = () => siteHeader.classList.toggle("is-floating", window.scrollY > 24);
+  window.addEventListener("scroll", updateHeaderFloat, { passive: true });
+  updateHeaderFloat();
+}
+
 const menuToggle = document.querySelector(".menu-toggle");
 const siteNav = document.getElementById("site-nav");
 if (menuToggle && siteNav) {
