@@ -54,6 +54,23 @@ window.addEventListener("scroll", updateReadingBar, { passive: true });
 window.addEventListener("resize", updateReadingBar);
 updateReadingBar();
 
+const revealItems = document.querySelectorAll("main > section > *, main > section > .section-head, .card, .values-list li, .benefit-list li, .faq-item, .panel .g, .foot");
+if (revealItems.length > 0 && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("reveal-ready");
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-revealed");
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  revealItems.forEach((element, index) => {
+    element.classList.add("reveal");
+    element.style.setProperty("--reveal-delay", `${Math.min(index % 4, 3) * 80}ms`);
+    revealObserver.observe(element);
+  });
+}
+
 const menuToggle = document.querySelector(".menu-toggle");
 const siteNav = document.getElementById("site-nav");
 if (menuToggle && siteNav) {
@@ -61,6 +78,9 @@ if (menuToggle && siteNav) {
     menuToggle.setAttribute("aria-expanded", String(open));
     menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     siteNav.dataset.open = String(open);
+    siteNav.querySelectorAll("a").forEach((link, index) => {
+      link.style.setProperty("--menu-delay", `${open ? 60 + index * 55 : 0}ms`);
+    });
   };
   menuToggle.addEventListener("click", () => setMenu(menuToggle.getAttribute("aria-expanded") !== "true"));
   siteNav.addEventListener("click", (event) => { if (event.target.closest("a")) setMenu(false); });
