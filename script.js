@@ -147,6 +147,138 @@ if (springTargets.length > 0 && !calmMotion.matches && finePointer.matches) {
   if (hasScrollEnd) window.addEventListener("scrollend", settle);
 }
 
+const splash = document.getElementById("splash");
+const rainCanvas = document.querySelector("[data-rain]");
+const mainRain = document.createElement("canvas");
+mainRain.className = "page-rain";
+mainRain.setAttribute("aria-hidden", "true");
+document.body.prepend(mainRain);
+const pageRainCtx = mainRain.getContext ? mainRain.getContext("2d") : null;
+if (pageRainCtx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let mw = 0;
+  let mh = 0;
+  let mdrops = [];
+  const mdpr = Math.min(window.devicePixelRatio || 1, 2);
+  const mSpawn = (anywhere) => ({
+    x: Math.random() * mw,
+    y: anywhere ? Math.random() * mh : -20 - Math.random() * 80,
+    len: 8 + Math.random() * 12,
+    speed: 3 + Math.random() * 4,
+    drift: 0.5 + Math.random() * 0.5,
+    alpha: 0.12 + Math.random() * 0.14,
+  });
+  const mResize = () => {
+    mw = window.innerWidth;
+    mh = window.innerHeight;
+    mainRain.width = mw * mdpr;
+    mainRain.height = mh * mdpr;
+    mainRain.style.width = `${mw}px`;
+    mainRain.style.height = `${mh}px`;
+    pageRainCtx.setTransform(mdpr, 0, 0, mdpr, 0, 0);
+    const count = Math.round(Math.min(120, Math.max(40, mw / 12)));
+    mdrops = Array.from({ length: count }, () => mSpawn(true));
+  };
+  const mFrame = () => {
+    pageRainCtx.clearRect(0, 0, mw, mh);
+    mdrops.forEach((d, i) => {
+      d.y += d.speed;
+      d.x -= d.drift;
+      if (d.y > mh) { mdrops[i] = mSpawn(false); return; }
+      pageRainCtx.strokeStyle = `rgba(200,225,255,${d.alpha})`;
+      pageRainCtx.lineWidth = 1;
+      pageRainCtx.beginPath();
+      pageRainCtx.moveTo(d.x, d.y - d.len);
+      pageRainCtx.lineTo(d.x - d.drift * 1.5, d.y);
+      pageRainCtx.stroke();
+    });
+    requestAnimationFrame(mFrame);
+  };
+  mResize();
+  window.addEventListener("resize", mResize);
+  requestAnimationFrame(mFrame);
+}
+if (splash && rainCanvas && rainCanvas.getContext && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const ctx = rainCanvas.getContext("2d");
+  let width = 0;
+  let height = 0;
+  let drops = [];
+  let splashes = [];
+  let running = true;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const resize = () => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    rainCanvas.width = width * dpr;
+    rainCanvas.height = height * dpr;
+    rainCanvas.style.width = `${width}px`;
+    rainCanvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round(Math.min(220, Math.max(70, width / 7)));
+    drops = Array.from({ length: count }, () => spawnDrop(true));
+  };
+  const spawnDrop = (anywhere) => ({
+    x: Math.random() * width,
+    y: anywhere ? Math.random() * height : -20 - Math.random() * 80,
+    len: 10 + Math.random() * 16,
+    speed: 5 + Math.random() * 7,
+    drift: 0.6 + Math.random() * 0.6,
+    alpha: 0.35 + Math.random() * 0.4,
+  });
+  const drawDrop = (d) => {
+    const grad = ctx.createLinearGradient(d.x, d.y - d.len, d.x, d.y);
+    grad.addColorStop(0, "rgba(255,255,255,0)");
+    grad.addColorStop(1, `rgba(200,225,255,${d.alpha})`);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y - d.len);
+    ctx.lineTo(d.x - d.drift * 1.5, d.y);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,255,${d.alpha * 0.9})`;
+    ctx.beginPath();
+    ctx.arc(d.x - 0.5, d.y - 1, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  const frame = () => {
+    if (!running) return;
+    ctx.clearRect(0, 0, width, height);
+    drops.forEach((d, i) => {
+      d.y += d.speed;
+      d.x -= d.drift;
+      if (d.y > height) {
+        splashes.push({ x: d.x, y: height - 2, r: 2, a: 0.5 });
+        drops[i] = spawnDrop(false);
+        return;
+      }
+      drawDrop(d);
+    });
+    splashes = splashes.filter((s) => s.a > 0.02);
+    splashes.forEach((s) => {
+      s.r += 0.9;
+      s.a *= 0.9;
+      ctx.strokeStyle = `rgba(200,225,255,${s.a})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y, s.r * 2, s.r * 0.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    requestAnimationFrame(frame);
+  };
+  const endSplash = () => {
+    if (!running) return;
+    running = false;
+    splash.classList.add("is-done");
+    setTimeout(() => splash.remove(), 900);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+  requestAnimationFrame(frame);
+  setTimeout(endSplash, 4200);
+  splash.querySelector("[data-splash-skip]")?.addEventListener("click", endSplash);
+} else if (splash) {
+  splash.remove();
+}
+
 const contactForm = document.querySelector("[data-form]");
 if (contactForm) {
   const status = contactForm.querySelector('[role="status"]');
