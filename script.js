@@ -158,15 +158,29 @@ if (pageRainCtx && !window.matchMedia("(prefers-reduced-motion: reduce)").matche
   let mw = 0;
   let mh = 0;
   let mdrops = [];
+  let ripples = [];
+  let bubbles = [];
   const mdpr = Math.min(window.devicePixelRatio || 1, 2);
-  const mSpawn = (anywhere) => ({
-    x: Math.random() * mw,
-    y: anywhere ? Math.random() * mh : -20 - Math.random() * 80,
-    len: 8 + Math.random() * 12,
-    speed: 3 + Math.random() * 4,
-    drift: 0.5 + Math.random() * 0.5,
-    alpha: 0.12 + Math.random() * 0.14,
-  });
+  const fillMs = 75000;
+  const startTime = performance.now();
+  const mSpawn = (anywhere) => {
+    const z = 0.45 + Math.random() * 0.55;
+    return {
+      x: Math.random() * (mw + 40),
+      y: anywhere ? Math.random() * mh : -10 - Math.random() * 60,
+      z,
+      len: (8 + Math.random() * 10) * z,
+      speed: (6 + Math.random() * 4) * z + 2,
+      drift: 0.6 * z,
+      alpha: 0.25 + 0.45 * z,
+      radius: 0.9 + 0.9 * z,
+    };
+  };
+  const waterLevel = (now) => {
+    const t = Math.min(1, Math.max(0, (now - startTime) / fillMs));
+    return mh - t * (mh - 4);
+  };
+  const surfaceAt = (x, base, now) => base + Math.sin(x * 0.012 + now * 0.0016) * 4 + Math.sin(x * 0.031 - now * 0.0023) * 2;
   const mResize = () => {
     mw = window.innerWidth;
     mh = window.innerHeight;
@@ -175,20 +189,99 @@ if (pageRainCtx && !window.matchMedia("(prefers-reduced-motion: reduce)").matche
     mainRain.style.width = `${mw}px`;
     mainRain.style.height = `${mh}px`;
     pageRainCtx.setTransform(mdpr, 0, 0, mdpr, 0, 0);
-    const count = Math.round(Math.min(120, Math.max(40, mw / 12)));
+    const count = Math.round(Math.min(110, Math.max(40, mw / 12)));
     mdrops = Array.from({ length: count }, () => mSpawn(true));
   };
-  const mFrame = () => {
+  const drawWater = (base, now) => {
+    if (base >= mh - 1) return;
+    pageRainCtx.beginPath();
+    pageRainCtx.moveTo(0, mh);
+    for (let x = 0; x <= mw + 16; x += 16) pageRainCtx.lineTo(x, surfaceAt(x, base, now));
+    pageRainCtx.lineTo(mw + 16, mh);
+    pageRainCtx.closePath();
+    const body = pageRainCtx.createLinearGradient(0, base, 0, mh);
+    body.addColorStop(0, "rgba(160,205,255,0.18)");
+    body.addColorStop(0.3, "rgba(90,140,255,0.13)");
+    body.addColorStop(1, "rgba(40,60,190,0.22)");
+    pageRainCtx.fillStyle = body;
+    pageRainCtx.fill();
+    const sheen = pageRainCtx.createLinearGradient(0, base, 0, base + 44);
+    sheen.addColorStop(0, "rgba(255,255,255,0.12)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    pageRainCtx.fillStyle = sheen;
+    pageRainCtx.fillRect(0, base + 3, mw, 44);
+    pageRainCtx.beginPath();
+    for (let x = 0; x <= mw + 16; x += 16) {
+      const y = surfaceAt(x, base, now);
+      if (x === 0) pageRainCtx.moveTo(x, y); else pageRainCtx.lineTo(x, y);
+    }
+    pageRainCtx.strokeStyle = "rgba(235,245,255,0.55)";
+    pageRainCtx.lineWidth = 1.5;
+    pageRainCtx.stroke();
+  };
+  const drawDrop = (d) => {
+    const streak = pageRainCtx.createLinearGradient(d.x, d.y - d.len, d.x, d.y);
+    streak.addColorStop(0, "rgba(205,228,255,0)");
+    streak.addColorStop(1, `rgba(205,228,255,${d.alpha})`);
+    pageRainCtx.strokeStyle = streak;
+    pageRainCtx.lineWidth = 0.8 + 0.6 * d.z;
+    pageRainCtx.lineCap = "round";
+    pageRainCtx.beginPath();
+    pageRainCtx.moveTo(d.x + d.drift * 1.5, d.y - d.len);
+    pageRainCtx.lineTo(d.x, d.y);
+    pageRainCtx.stroke();
+    pageRainCtx.fillStyle = `rgba(190,220,255,${d.alpha})`;
+    pageRainCtx.beginPath();
+    pageRainCtx.ellipse(d.x, d.y, d.radius * 0.8, d.radius * 1.25, 0, 0, Math.PI * 2);
+    pageRainCtx.fill();
+    pageRainCtx.fillStyle = `rgba(255,255,255,${Math.min(1, d.alpha + 0.3)})`;
+    pageRainCtx.beginPath();
+    pageRainCtx.arc(d.x - d.radius * 0.3, d.y - d.radius * 0.4, d.radius * 0.4, 0, Math.PI * 2);
+    pageRainCtx.fill();
+  };
+  const mFrame = (now) => {
     pageRainCtx.clearRect(0, 0, mw, mh);
+    const base = waterLevel(now);
+    drawWater(base, now);
+    if (base < mh - 30 && bubbles.length < 40 && Math.random() < 0.15) {
+      bubbles.push({ x: Math.random() * mw, y: mh - 4, r: 1 + Math.random() * 2.5, speed: 0.4 + Math.random() * 0.8, phase: Math.random() * 6.28 });
+    }
+    bubbles = bubbles.filter((b) => {
+      b.y -= b.speed;
+      b.x += Math.sin(now * 0.002 + b.phase) * 0.3;
+      if (b.y <= surfaceAt(b.x, base, now) + b.r) {
+        ripples.push({ x: b.x, r: 0.6, a: 0.3 });
+        return false;
+      }
+      pageRainCtx.strokeStyle = "rgba(220,240,255,0.35)";
+      pageRainCtx.lineWidth = 1;
+      pageRainCtx.beginPath();
+      pageRainCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      pageRainCtx.stroke();
+      pageRainCtx.fillStyle = "rgba(255,255,255,0.55)";
+      pageRainCtx.beginPath();
+      pageRainCtx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.3, 0, Math.PI * 2);
+      pageRainCtx.fill();
+      return true;
+    });
     mdrops.forEach((d, i) => {
       d.y += d.speed;
       d.x -= d.drift;
-      if (d.y > mh) { mdrops[i] = mSpawn(false); return; }
-      pageRainCtx.strokeStyle = `rgba(200,225,255,${d.alpha})`;
+      if (d.y >= surfaceAt(d.x, base, now)) {
+        if (ripples.length < 80) ripples.push({ x: d.x, r: 1, a: 0.45 * d.z });
+        mdrops[i] = mSpawn(false);
+        return;
+      }
+      drawDrop(d);
+    });
+    ripples = ripples.filter((r) => r.a > 0.02);
+    ripples.forEach((r) => {
+      r.r += 0.6;
+      r.a *= 0.93;
+      pageRainCtx.strokeStyle = `rgba(225,240,255,${r.a})`;
       pageRainCtx.lineWidth = 1;
       pageRainCtx.beginPath();
-      pageRainCtx.moveTo(d.x, d.y - d.len);
-      pageRainCtx.lineTo(d.x - d.drift * 1.5, d.y);
+      pageRainCtx.ellipse(r.x, surfaceAt(r.x, base, now), r.r * 2.2, r.r * 0.55, 0, 0, Math.PI * 2);
       pageRainCtx.stroke();
     });
     requestAnimationFrame(mFrame);
@@ -219,10 +312,11 @@ if (splash && rainCanvas && rainCanvas.getContext && !window.matchMedia("(prefer
   const spawnDrop = (anywhere) => ({
     x: Math.random() * width,
     y: anywhere ? Math.random() * height : -20 - Math.random() * 80,
-    len: 10 + Math.random() * 16,
+    len: 12 + Math.random() * 16,
     speed: 5 + Math.random() * 7,
     drift: 0.6 + Math.random() * 0.6,
     alpha: 0.35 + Math.random() * 0.4,
+    radius: 1.3 + Math.random() * 1.1,
   });
   const drawDrop = (d) => {
     const grad = ctx.createLinearGradient(d.x, d.y - d.len, d.x, d.y);
@@ -230,13 +324,18 @@ if (splash && rainCanvas && rainCanvas.getContext && !window.matchMedia("(prefer
     grad.addColorStop(1, `rgba(200,225,255,${d.alpha})`);
     ctx.strokeStyle = grad;
     ctx.lineWidth = 1.4;
+    ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(d.x, d.y - d.len);
     ctx.lineTo(d.x - d.drift * 1.5, d.y);
     ctx.stroke();
-    ctx.fillStyle = `rgba(255,255,255,${d.alpha * 0.9})`;
+    ctx.fillStyle = `rgba(190,220,255,${d.alpha})`;
     ctx.beginPath();
-    ctx.arc(d.x - 0.5, d.y - 1, 1.6, 0, Math.PI * 2);
+    ctx.ellipse(d.x - d.drift * 1.5, d.y, d.radius * 0.8, d.radius * 1.25, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(255,255,255,${Math.min(1, d.alpha + 0.3)})`;
+    ctx.beginPath();
+    ctx.arc(d.x - d.drift * 1.5 - d.radius * 0.3, d.y - d.radius * 0.4, d.radius * 0.4, 0, Math.PI * 2);
     ctx.fill();
   };
   const frame = () => {
@@ -277,6 +376,44 @@ if (splash && rainCanvas && rainCanvas.getContext && !window.matchMedia("(prefer
   splash.querySelector("[data-splash-skip]")?.addEventListener("click", endSplash);
 } else if (splash) {
   splash.remove();
+}
+
+const titleWater = document.querySelector(".splash-title");
+if (titleWater && splash && rainCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const letters = Array.from(titleWater.textContent);
+  titleWater.setAttribute("aria-label", titleWater.textContent);
+  titleWater.textContent = "";
+  const spans = letters.map((char, index) => {
+    const span = document.createElement("span");
+    span.className = "water-letter";
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = char === " " ? "\u00a0" : char;
+    span.style.setProperty("--wi", String(index));
+    titleWater.appendChild(span);
+    return span;
+  });
+  const beads = [];
+  spans.forEach((span, index) => {
+    for (let k = 0; k < 4; k++) {
+      const bead = document.createElement("i");
+      bead.className = "water-bead";
+      bead.style.setProperty("--bx", `${20 + Math.random() * 60}%`);
+      bead.style.setProperty("--bd", `${(Math.random() * 3.2).toFixed(2)}s`);
+      bead.style.setProperty("--bs", `${(3 + Math.random() * 2).toFixed(2)}s`);
+      span.appendChild(bead);
+      beads.push(bead);
+    }
+    span.classList.add("is-filling");
+    span.style.setProperty("--wi", String(index));
+  });
+  const drip = () => {
+    const span = spans[Math.floor(Math.random() * spans.length)];
+    if (!span) return;
+    span.classList.add("is-overflow");
+    setTimeout(() => span.classList.remove("is-overflow"), 1400);
+  };
+  const dripTimer = setInterval(drip, 900);
+  setTimeout(() => clearInterval(dripTimer), 4200);
 }
 
 const contactForm = document.querySelector("[data-form]");
