@@ -192,6 +192,58 @@ document.querySelectorAll("[data-compare]").forEach((compare) => {
   setPosition(Number(range.value) || 50);
 });
 
+const glowBlocks = document.querySelectorAll("[data-word-glow]");
+if (glowBlocks.length > 0) {
+  const glowWords = [];
+  glowBlocks.forEach((block) => {
+    const words = block.textContent.trim().split(/\s+/);
+    block.textContent = "";
+    words.forEach((word, index) => {
+      if (index > 0) block.appendChild(document.createTextNode(" "));
+      const span = document.createElement("span");
+      span.className = "word";
+      span.textContent = word;
+      block.appendChild(span);
+      glowWords.push(span);
+    });
+    block.classList.add("is-split");
+  });
+  const glowHero = document.querySelector(".hero");
+  if (reduceMotion) {
+    glowWords.forEach((span) => span.style.setProperty("--glow", "1"));
+  } else {
+    let glowFrame = 0;
+    const lastGlow = [];
+    const drawGlow = () => {
+      glowFrame = 0;
+      const range = Math.max(240, (glowHero ? glowHero.offsetHeight : window.innerHeight) * 0.55);
+      const progress = Math.min(1, Math.max(0, window.scrollY / range));
+      const lit = 2 + progress * (glowWords.length + 1);
+      glowWords.forEach((span, index) => {
+        const value = Math.min(1, Math.max(0, lit - index)).toFixed(2);
+        if (lastGlow[index] !== value) {
+          lastGlow[index] = value;
+          span.style.setProperty("--glow", value);
+        }
+      });
+    };
+    const queueGlow = () => { if (!glowFrame) glowFrame = window.requestAnimationFrame(drawGlow); };
+    window.addEventListener("scroll", queueGlow, { passive: true });
+    window.addEventListener("resize", queueGlow);
+    drawGlow();
+  }
+}
+
+const bubbleField = document.querySelector("[data-bubbles]");
+const bubbleToggle = document.querySelector("[data-bubbles-toggle]");
+if (bubbleField && bubbleToggle) {
+  bubbleToggle.addEventListener("click", () => {
+    const paused = bubbleField.toggleAttribute("data-paused");
+    bubbleToggle.setAttribute("aria-pressed", String(paused));
+    bubbleToggle.setAttribute("aria-label", paused ? "Play bubbles" : "Pause bubbles");
+  });
+}
+
 const springTargets = Array.prototype.slice.call(document.querySelectorAll("main > section, .foot"));
 if (springTargets.length > 0 && !reduceMotion && finePointer.matches) {
   const depths = springTargets.map((element, index) => {
