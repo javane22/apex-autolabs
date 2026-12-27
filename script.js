@@ -152,6 +152,46 @@ document.querySelectorAll("[data-option-group]").forEach((group) => {
   });
 });
 
+document.querySelectorAll("[data-compare]").forEach((compare) => {
+  const stage = compare.querySelector(".compare-stage");
+  const range = compare.querySelector(".compare-range");
+  if (!stage || !range) return;
+  const setPosition = (value) => {
+    const pos = Math.min(100, Math.max(0, value));
+    const rounded = Math.round(pos);
+    range.value = String(rounded);
+    compare.style.setProperty("--pos", `${pos.toFixed(1)}%`);
+    range.setAttribute("aria-valuetext", `${rounded} percent before, ${100 - rounded} percent after`);
+  };
+  const markTouched = () => compare.setAttribute("data-touched", "");
+  range.addEventListener("input", () => { markTouched(); setPosition(Number(range.value)); });
+  let dragging = false;
+  let dragFrame = 0;
+  let dragX = 0;
+  const fromPointer = () => {
+    dragFrame = 0;
+    const rect = stage.getBoundingClientRect();
+    setPosition(((dragX - rect.left) / Math.max(rect.width, 1)) * 100);
+  };
+  stage.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    dragging = true;
+    markTouched();
+    if (stage.setPointerCapture) stage.setPointerCapture(event.pointerId);
+    dragX = event.clientX;
+    fromPointer();
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (!dragging) return;
+    dragX = event.clientX;
+    if (!dragFrame) dragFrame = window.requestAnimationFrame(fromPointer);
+  });
+  const endDrag = () => { dragging = false; };
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+  setPosition(Number(range.value) || 50);
+});
+
 const springTargets = Array.prototype.slice.call(document.querySelectorAll("main > section, .foot"));
 if (springTargets.length > 0 && !reduceMotion && finePointer.matches) {
   const depths = springTargets.map((element, index) => {
