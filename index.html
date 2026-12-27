@@ -64,70 +64,11 @@
       <figure class="compare" data-compare>
         <div class="compare-stage">
           <div class="compare-layer compare-after">
-            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-              <defs>
-                <linearGradient id="cmp-sky-after" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1450"/><stop offset=".7" stop-color="#0d0b26"/><stop offset="1" stop-color="#090817"/></linearGradient>
-                <radialGradient id="cmp-glow" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#6d4bff" stop-opacity=".55"/><stop offset=".6" stop-color="#18c7b7" stop-opacity=".12"/><stop offset="1" stop-color="#18c7b7" stop-opacity="0"/></radialGradient>
-                <linearGradient id="cmp-paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a08fff"/><stop offset=".35" stop-color="#4a2fd1"/><stop offset=".7" stop-color="#22126e"/><stop offset="1" stop-color="#140a3d"/></linearGradient>
-                <linearGradient id="cmp-shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-                <linearGradient id="cmp-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fe9ff" stop-opacity=".75"/><stop offset=".5" stop-color="#3a3f8f"/><stop offset="1" stop-color="#14163a"/></linearGradient>
-                <linearGradient id="cmp-sky-before" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3740"/><stop offset="1" stop-color="#1d1b22"/></linearGradient>
-                <linearGradient id="cmp-paint-dull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d7984"/><stop offset="1" stop-color="#4a4750"/></linearGradient>
-                <pattern id="cmp-dust" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.2" fill="#c2ae8e" fill-opacity=".5"/><circle cx="10" cy="9" r=".8" fill="#c2ae8e" fill-opacity=".45"/><circle cx="7" cy="12" r="1" fill="#9c8a6c" fill-opacity=".5"/></pattern>
-                <path id="cmp-body" d="M60 250 C60 225 75 210 110 205 L230 190 C270 150 320 118 400 112 C470 108 530 118 580 160 L690 180 C730 188 750 205 752 230 L752 255 C752 265 745 270 735 270 L690 270 A62 62 0 0 0 566 270 L270 270 A62 62 0 0 0 146 270 L80 270 C68 270 60 262 60 250 Z"/>
-                <path id="cmp-windows" d="M262 190 C292 160 330 138 392 134 L398 190 Z M418 190 L414 134 C466 133 508 146 540 172 L556 190 Z"/>
-                <clipPath id="cmp-body-clip"><use href="#cmp-body"/></clipPath>
-                <g id="cmp-wheel"><circle r="52" fill="#0b0b12"/><circle r="44" fill="none" stroke="#1d1d28" stroke-width="4"/><circle r="32" fill="#262838" stroke="#a9acc4" stroke-width="3"/><path d="M0 -30V30M-30 0H30M-21 -21L21 21M21 -21L-21 21" stroke="#a9acc4" stroke-width="5" stroke-linecap="round"/><circle r="8" fill="#d8dbef"/></g>
-              </defs>
-              <rect width="800" height="450" fill="url(#cmp-sky-after)"/>
-              <ellipse cx="400" cy="260" rx="400" ry="210" fill="url(#cmp-glow)"/>
-              <rect y="362" width="800" height="88" fill="#0a0920"/>
-              <path d="M0 362H800" stroke="#8f7bff" stroke-opacity=".35"/>
-              <g transform="translate(0 40)">
-                <ellipse cx="405" cy="324" rx="330" ry="16" fill="#000" opacity=".55"/>
-                <use href="#cmp-body" fill="url(#cmp-paint)"/>
-                <g clip-path="url(#cmp-body-clip)">
-                  <ellipse cx="420" cy="252" rx="240" ry="26" fill="#5fe3d6" opacity=".2"/>
-                  <rect x="60" y="236" width="700" height="8" fill="#fff" opacity=".14"/>
-                  <path d="M90 214 C230 194 520 166 742 214" stroke="url(#cmp-shine)" stroke-width="6" fill="none"/>
-                  <path d="M300 128 C360 112 450 110 520 124" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none"/>
-                </g>
-                <use href="#cmp-windows" fill="url(#cmp-glass)"/>
-                <path d="M300 182 L350 142 M432 182 L470 146" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
-                <path d="M408 196 V262 M560 198 C566 222 566 248 562 262" stroke="#0b0626" stroke-opacity=".55" stroke-width="2" fill="none"/>
-                <path d="M712 200 L748 214 L742 226 L708 214 Z" fill="#e8fbff"/>
-                <rect x="62" y="226" width="16" height="10" rx="3" fill="#ff5fa8"/>
-                <use href="#cmp-wheel" x="208" y="270"/>
-                <use href="#cmp-wheel" x="628" y="270"/>
-                <g fill="#dff6ff" fill-opacity=".85"><circle cx="602" cy="176" r="3"/><circle cx="626" cy="181" r="2.2"/><circle cx="650" cy="184" r="3.2"/><circle cx="672" cy="188" r="2"/><circle cx="460" cy="122" r="2.4"/><circle cx="488" cy="124" r="1.8"/></g>
-                <path d="M650 150 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" fill="#fff" opacity=".9"/>
-              </g>
-            </svg>
+            <img src="assets/images/img-0016-a45f37a7.png" alt="Car photo for the before and after comparison" decoding="async">
+            <span class="compare-shine" aria-hidden="true"></span>
           </div>
-          <div class="compare-layer compare-before">
-            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-              <rect width="800" height="450" fill="url(#cmp-sky-before)"/>
-              <rect y="362" width="800" height="88" fill="#17161b"/>
-              <g transform="translate(0 40)">
-                <ellipse cx="405" cy="324" rx="330" ry="16" fill="#000" opacity=".45"/>
-                <use href="#cmp-body" fill="url(#cmp-paint-dull)"/>
-                <g clip-path="url(#cmp-body-clip)">
-                  <rect x="40" y="100" width="740" height="190" fill="url(#cmp-dust)"/>
-                  <path d="M60 258 C110 244 150 260 200 250 C260 240 300 258 360 248 C430 238 480 256 540 246 C610 236 660 254 752 244 L752 280 L60 280 Z" fill="#6b5a44" opacity=".75"/>
-                  <g fill="#7a6650" opacity=".6"><circle cx="120" cy="240" r="6"/><circle cx="300" cy="236" r="5"/><circle cx="470" cy="238" r="7"/><circle cx="700" cy="232" r="5"/></g>
-                  <g fill="none" stroke="#d6d0c4" stroke-opacity=".35" stroke-width="1.5"><circle cx="330" cy="170" r="5"/><circle cx="380" cy="160" r="4"/><circle cx="520" cy="150" r="6"/><circle cx="610" cy="186" r="4"/><circle cx="250" cy="215" r="5"/></g>
-                </g>
-                <use href="#cmp-windows" fill="#4a4b55"/>
-                <use href="#cmp-windows" fill="url(#cmp-dust)"/>
-                <path d="M408 196 V262 M560 198 C566 222 566 248 562 262" stroke="#2a282e" stroke-opacity=".6" stroke-width="2" fill="none"/>
-                <path d="M712 200 L748 214 L742 226 L708 214 Z" fill="#9b9a8f"/>
-                <rect x="62" y="226" width="16" height="10" rx="3" fill="#8a5566"/>
-                <use href="#cmp-wheel" x="208" y="270"/>
-                <use href="#cmp-wheel" x="628" y="270"/>
-                <circle cx="208" cy="270" r="52" fill="#5a4a36" opacity=".55"/>
-                <circle cx="628" cy="270" r="52" fill="#5a4a36" opacity=".55"/>
-              </g>
-            </svg>
+          <div class="compare-layer compare-before" aria-hidden="true">
+            <img src="assets/images/img-0016-a45f37a7.png" alt="" decoding="async">
           </div>
           <span class="compare-label compare-label-before" aria-hidden="true">Before</span>
           <span class="compare-label compare-label-after" aria-hidden="true">After</span>
@@ -136,7 +77,7 @@
           </div>
           <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Before and after comparison" aria-valuetext="50 percent before, 50 percent after">
         </div>
-        <figcaption class="compare-caption">Slide to compare a dusty finish with a freshly washed, glossy one. Illustration.</figcaption>
+        <figcaption class="compare-caption">Toggle slider to see before and after results.</figcaption>
       </figure>
 
     </section>
